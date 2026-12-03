@@ -4,11 +4,12 @@ import api from '../api/client';
 import { Discount } from '../types';
 import { formatRupiah, formatDate } from '../utils/format';
 import { useAuthStore } from '../stores/authStore';
+import { getUserRole } from '../utils/format';
 import Swal from 'sweetalert2';
 
 export const DiscountsPage: React.FC = () => {
   const { user } = useAuthStore();
-  const isAdmin = user?.role?.name === 'ADMIN';
+  const isAdmin = getUserRole(user) === 'ADMIN';
 
   const [discounts, setDiscounts] = useState<Discount[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -89,10 +90,10 @@ export const DiscountsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Master Diskon & Promo Kasir</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Master Diskon & Promo Kasir</h1>
           <p className="text-xs text-slate-500 mt-0.5">
             Kelola promosi persentase/nominal belanja, kupon voucher, syarat minimal belanja, dan masa berlaku
           </p>
@@ -101,7 +102,7 @@ export const DiscountsPage: React.FC = () => {
         {isAdmin && (
           <button
             onClick={() => setIsModalOpen(true)}
-            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
+            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs"
           >
             <Plus className="w-4 h-4" />
             <span>Tambah Promo Baru</span>
@@ -113,7 +114,7 @@ export const DiscountsPage: React.FC = () => {
       {loading ? (
         <div className="p-12 text-center text-slate-400 text-xs">Memuat daftar master diskon...</div>
       ) : discounts.length === 0 ? (
-        <div className="bg-white p-12 text-center rounded-xl border border-slate-200 text-slate-400 text-xs">
+        <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 text-slate-400 text-xs shadow-xs">
           Belum ada master diskon yang terdaftar.
         </div>
       ) : (
@@ -124,26 +125,26 @@ export const DiscountsPage: React.FC = () => {
             return (
               <div
                 key={disc.id}
-                className={`bg-white rounded-xl border p-4 shadow-sm flex flex-col justify-between transition-all ${
-                  isExpired ? 'border-slate-200 bg-slate-50/50 opacity-70' : 'border-slate-200 hover:border-amber-400'
+                className={`bg-white rounded-2xl border p-5 shadow-xs flex flex-col justify-between transition-all ${
+                  isExpired ? 'border-slate-200 bg-slate-50/50 opacity-70' : 'border-slate-200/80 hover:border-amber-400'
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="px-2.5 py-0.5 rounded text-xs font-mono font-bold bg-amber-100 text-amber-900 border border-amber-200 inline-block">
+                      <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-50 text-amber-900 border border-amber-200/80 inline-block">
                         {disc.code}
                       </span>
                       <h2 className="text-sm font-bold text-slate-900 mt-2">{disc.name}</h2>
                     </div>
 
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                         isExpired
                           ? 'bg-slate-200 text-slate-600'
                           : disc.isActive
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-rose-100 text-rose-800'
+                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/60'
+                          : 'bg-rose-50 text-rose-800 border border-rose-200/60'
                       }`}
                     >
                       {isExpired ? 'Kedaluwarsa' : disc.isActive ? 'Aktif' : 'Nonaktif'}
@@ -201,17 +202,17 @@ export const DiscountsPage: React.FC = () => {
       {/* Modal Tambah Diskon */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in duration-150">
-            <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-              <div className="font-semibold text-slate-900 text-sm flex items-center gap-2">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200/80 w-full max-w-lg overflow-hidden animate-in fade-in duration-150">
+            <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-white">
+              <div className="font-bold text-slate-900 text-sm flex items-center gap-2">
                 <Tag className="w-4 h-4 text-amber-500" />
                 <span>Buat Master Diskon / Promo Baru</span>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 rounded"
+                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
@@ -348,17 +349,17 @@ export const DiscountsPage: React.FC = () => {
                 />
               </div>
 
-              <div className="pt-3 border-t border-slate-200 flex justify-end gap-2">
+              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium transition-colors"
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full text-xs font-medium transition-colors"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition-colors"
+                  className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full text-xs font-semibold shadow-xs transition-colors"
                 >
                   Simpan Master Promo
                 </button>

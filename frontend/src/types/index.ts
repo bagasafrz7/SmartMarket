@@ -6,11 +6,11 @@ export interface User {
   email: string;
   phone?: string;
   role: {
-    id: number;
+    id?: number;
     name: RoleName;
     description?: string;
-  };
-  isActive: boolean;
+  } | RoleName | any;
+  isActive?: boolean;
 }
 
 export interface Category {

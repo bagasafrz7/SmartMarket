@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Store, Lock, Mail, ArrowRight, ShieldCheck, UserCheck } from 'lucide-react';
 import api from '../api/client';
 import { useAuthStore } from '../stores/authStore';
+import { getUserRole } from '../utils/format';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -24,7 +25,7 @@ export const LoginPage: React.FC = () => {
       setAuth(res.data.user, res.data.accessToken);
 
       // Redirect berdasarkan role
-      const role = res.data.user.role;
+      const role = getUserRole(res.data.user);
       if (role === 'KASIR') {
         navigate('/pos');
       } else if (role === 'GUDANG') {
@@ -58,10 +59,10 @@ export const LoginPage: React.FC = () => {
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-6 shadow-2xl rounded-2xl border border-slate-800/20 sm:px-10">
+        <div className="bg-white py-8 px-6 shadow-xl rounded-2xl border border-slate-200/80 sm:px-10">
           <form onSubmit={handleLogin} className="space-y-4">
             {errorMessage && (
-              <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-rose-700 text-xs font-medium">
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-medium">
                 {errorMessage}
               </div>
             )}
@@ -71,7 +72,7 @@ export const LoginPage: React.FC = () => {
                 Email Pengguna
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <Mail className="w-4 h-4" />
                 </div>
                 <input
@@ -80,7 +81,7 @@ export const LoginPage: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@minimarket.com"
-                  className="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="block w-full pl-10 pr-3 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:bg-white transition"
                 />
               </div>
             </div>
@@ -90,7 +91,7 @@ export const LoginPage: React.FC = () => {
                 Password
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <Lock className="w-4 h-4" />
                 </div>
                 <input
@@ -99,7 +100,7 @@ export const LoginPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="block w-full pl-10 pr-3 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:bg-white transition"
                 />
               </div>
             </div>
@@ -107,7 +108,7 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+              className="w-full mt-2 py-3 px-4 rounded-full shadow-xs text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
             >
               <span>{loading ? 'Masuk ke Sistem...' : 'Masuk (Sign In)'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -115,15 +116,15 @@ export const LoginPage: React.FC = () => {
           </form>
 
           {/* Quick Demo Accounts Selection */}
-          <div className="mt-6 pt-5 border-t border-slate-200">
-            <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider text-center mb-3">
+          <div className="mt-6 pt-5 border-t border-slate-100">
+            <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider text-center mb-3">
               Pilih Akun Demo untuk Pengujian:
             </div>
             <div className="grid grid-cols-3 gap-2 text-xs">
               <button
                 type="button"
                 onClick={() => selectDemoAccount('admin@minimarket.com', 'admin123')}
-                className="p-2 border border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100/70 text-indigo-900 rounded-lg font-medium text-center transition-colors"
+                className="p-2.5 border border-indigo-200/70 bg-indigo-50/50 hover:bg-indigo-100/70 text-indigo-900 rounded-xl font-medium text-center transition-colors"
               >
                 <div className="font-bold flex items-center justify-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" /> Admin
@@ -134,7 +135,7 @@ export const LoginPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => selectDemoAccount('kasir@minimarket.com', 'kasir123')}
-                className="p-2 border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100/70 text-emerald-900 rounded-lg font-medium text-center transition-colors"
+                className="p-2.5 border border-emerald-200/70 bg-emerald-50/50 hover:bg-emerald-100/70 text-emerald-900 rounded-xl font-medium text-center transition-colors"
               >
                 <div className="font-bold flex items-center justify-center gap-1">
                   <Store className="w-3.5 h-3.5 text-emerald-600" /> Kasir

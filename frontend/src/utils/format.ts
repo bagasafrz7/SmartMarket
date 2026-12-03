@@ -24,3 +24,11 @@ export const formatDateTime = (dateString: string | null | undefined): string =>
     minute: '2-digit',
   });
 };
+
+export const getUserRole = (user: any): string => {
+  if (!user || !user.role) return '';
+  if (typeof user.role === 'string') return user.role;
+  if (typeof user.role === 'object' && user.role?.name) return user.role.name;
+  return '';
+};
+

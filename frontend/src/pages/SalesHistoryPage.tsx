@@ -48,58 +48,58 @@ export const SalesHistoryPage: React.FC = () => {
   const totalDiskon = sales.reduce((sum, s) => sum + Number(s.discountAmount), 0);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Riwayat Transaksi Penjualan</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Riwayat Transaksi Penjualan</h1>
           <p className="text-xs text-slate-500 mt-0.5">
             Daftar seluruh nota transaksi kasir, rincian item belanja, pemotongan diskon promo, dan cetak ulang struk
           </p>
         </div>
 
         {/* Filter Tanggal */}
-        <div className="flex items-center gap-2 bg-white p-2 rounded-lg border border-slate-200 text-xs shadow-sm">
+        <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full border border-slate-200/80 text-xs shadow-xs">
           <Calendar className="w-4 h-4 text-slate-400" />
           <input
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="border-none text-xs text-slate-700 focus:outline-none"
+            className="border-none text-xs text-slate-700 bg-transparent focus:outline-none"
           />
           <span className="text-slate-400">s/d</span>
           <input
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="border-none text-xs text-slate-700 focus:outline-none"
+            className="border-none text-xs text-slate-700 bg-transparent focus:outline-none"
           />
         </div>
       </div>
 
       {/* Ringkasan Filter Omzet */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-          <div className="text-[11px] font-semibold text-slate-500 uppercase">Total Transaksi</div>
-          <div className="text-lg font-bold text-slate-900 font-mono mt-0.5">{sales.length} Nota</div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+          <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Transaksi</div>
+          <div className="text-2xl font-bold text-slate-950 font-mono mt-1">{sales.length} <span className="text-xs font-normal text-slate-400">Nota</span></div>
         </div>
 
-        <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-          <div className="text-[11px] font-semibold text-slate-500 uppercase">Total Omzet Penjualan</div>
-          <div className="text-lg font-bold text-emerald-600 font-mono mt-0.5">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+          <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Omzet Penjualan</div>
+          <div className="text-2xl font-bold text-emerald-600 font-mono mt-1">
             {formatRupiah(totalOmzet)}
           </div>
         </div>
 
-        <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-          <div className="text-[11px] font-semibold text-slate-500 uppercase">Total Diskon Diberikan</div>
-          <div className="text-lg font-bold text-amber-600 font-mono mt-0.5">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+          <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Diskon Diberikan</div>
+          <div className="text-2xl font-bold text-amber-600 font-mono mt-1">
             {formatRupiah(totalDiskon)}
           </div>
         </div>
       </div>
 
       {/* Tabel Riwayat Transaksi */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 uppercase font-semibold text-[11px] tracking-wider">
