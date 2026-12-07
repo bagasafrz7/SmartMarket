@@ -19,9 +19,18 @@ async function bootstrap() {
     }),
   );
 
-  // Konfigurasi CORS untuk Frontend React Vite
+  // Konfigurasi CORS untuk Frontend React Vite (mendukung banyak origin dipisahkan koma)
+  const envOrigins = (process.env.CORS_ORIGIN || '')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
   app.enableCors({
-    origin: ['http://localhost:5173', 'http://127.0.0.1:5173', process.env.CORS_ORIGIN || '*'],
+    origin: [
+      'http://localhost:5173',
+      'http://127.0.0.1:5173',
+      ...(envOrigins.length > 0 ? envOrigins : ['*']),
+    ],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     credentials: true,
   });
