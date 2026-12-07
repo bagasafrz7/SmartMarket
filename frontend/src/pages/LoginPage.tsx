@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Store, Lock, Mail, ArrowRight, ShieldCheck, UserCheck } from 'lucide-react';
+import { Store, Lock, Mail, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import api from '../api/client';
 import { useAuthStore } from '../stores/authStore';
 import { getUserRole } from '../utils/format';
@@ -9,8 +9,9 @@ export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { setAuth } = useAuthStore();
 
-  const [email, setEmail] = useState<string>('admin@minimarket.com');
-  const [password, setPassword] = useState<string>('admin123');
+  const [email, setEmail] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
+  const [showPassword, setShowPassword] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -24,70 +25,150 @@ export const LoginPage: React.FC = () => {
       const res = await api.post('/auth/login', { email, password });
       setAuth(res.data.user, res.data.accessToken);
 
-      // Redirect berdasarkan role
       const role = getUserRole(res.data.user);
       if (role === 'KASIR') {
-        navigate('/pos');
+        navigate('/pos', { replace: true });
       } else if (role === 'GUDANG') {
-        navigate('/purchase-orders');
+        navigate('/purchase-orders', { replace: true });
       } else {
-        navigate('/dashboard');
+        navigate('/dashboard', { replace: true });
       }
     } catch (err: any) {
-      setErrorMessage(err.response?.data?.message || 'Login gagal, periksa email & password Anda');
+      setErrorMessage(err.response?.data?.message || 'Email atau password tidak sesuai.');
     } finally {
       setLoading(false);
     }
   };
 
-  const selectDemoAccount = (roleEmail: string, rolePass: string) => {
-    setEmail(roleEmail);
-    setPassword(rolePass);
-    setErrorMessage(null);
-  };
-
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <div className="inline-flex p-3 bg-emerald-600 rounded-2xl text-white shadow-lg mb-3">
-          <Store className="w-8 h-8" />
+    <div className="flex min-h-screen w-full bg-slate-50 text-slate-900 overflow-hidden">
+      {/* Left Panel: Brand & Context (Desktop) */}
+      <div className="hidden md:flex md:w-1/2 bg-slate-950 relative overflow-hidden flex-col justify-between p-12 text-white">
+        {/* Subtle decorative grid & ambient glow */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_20%,rgba(16,185,129,0.16),transparent_60%)] pointer-events-none" />
+
+        {/* Brand Logo */}
+        <div className="flex items-center gap-3 relative z-10">
+          <div className="p-2.5 bg-emerald-600 rounded-xl text-white shadow-sm">
+            <Store className="w-6 h-6" />
+          </div>
+          <div>
+            <span className="font-bold text-lg tracking-tight text-white block leading-none">
+              SmartMarket
+            </span>
+            <span className="text-[11px] font-medium text-emerald-400 tracking-wider uppercase mt-1 block">
+              POS & Procurement
+            </span>
+          </div>
         </div>
-        <h2 className="text-2xl font-bold text-white tracking-tight">SmartMarket POS</h2>
-        <p className="mt-1 text-sm text-slate-400">
-          Sistem Informasi Minimarket, Purchase Order & Kasir
-        </p>
+
+        {/* Center Hero Copy */}
+        <div className="space-y-6 relative z-10 my-auto max-w-md">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-medium text-slate-200 border border-white/10">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            <span>Sistem Informasi Minimarket Terintegrasi</span>
+          </div>
+
+          <div className="space-y-3">
+            <h2 className="text-3xl lg:text-4xl font-bold tracking-tight leading-tight text-white">
+              Kelola Operasional Retail & Kasir dengan Presisi.
+            </h2>
+            <p className="text-slate-400 text-sm leading-relaxed">
+              Mulai dari transaksi kasir Point of Sale, manajemen barcode & promo diskon, pengadaan Purchase Order, hingga kontrol stok gudang secara real-time.
+            </p>
+          </div>
+
+          <div className="pt-2 grid grid-cols-2 gap-3">
+            <div className="bg-white/5 rounded-2xl p-4 border border-white/10">
+              <div className="text-[11px] uppercase tracking-wider text-slate-400 font-medium">
+                Kasir POS
+              </div>
+              <div className="text-sm font-semibold text-white mt-1">
+                Scan Barcode & Struk
+              </div>
+            </div>
+            <div className="bg-white/5 rounded-2xl p-4 border border-white/10">
+              <div className="text-[11px] uppercase tracking-wider text-slate-400 font-medium">
+                Pengadaan
+              </div>
+              <div className="text-sm font-semibold text-white mt-1">
+                PO Approval & Gudang
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer Info */}
+        <div className="flex items-center justify-between text-xs text-slate-500 border-t border-white/10 pt-6 relative z-10">
+          <span>© {new Date().getFullYear()} SmartMarket POS</span>
+          <span className="font-mono">v1.0.0</span>
+        </div>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-6 shadow-xl rounded-2xl border border-slate-200/80 sm:px-10">
-          <form onSubmit={handleLogin} className="space-y-4">
+      {/* Right Panel: Clean Login Form */}
+      <div className="w-full md:w-1/2 flex flex-col items-center justify-center p-6 sm:p-12 bg-slate-50">
+        <div className="w-full max-w-md bg-white rounded-2xl shadow-xs border border-slate-200/80 p-8 sm:p-10">
+          {/* Mobile Brand Header */}
+          <div className="md:hidden flex items-center gap-2.5 mb-6">
+            <div className="p-2 bg-emerald-600 rounded-xl text-white">
+              <Store className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="font-bold text-base text-slate-900 block leading-none">
+                SmartMarket
+              </span>
+              <span className="text-[10px] font-semibold text-emerald-600 uppercase tracking-wider">
+                POS & Procurement
+              </span>
+            </div>
+          </div>
+
+          <div className="mb-7">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              Selamat Datang
+            </h1>
+            <p className="text-sm text-slate-500 mt-1">
+              Silakan masuk menggunakan akun staf Anda.
+            </p>
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-5">
             {errorMessage && (
-              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-medium">
+              <div className="p-3 bg-rose-50 border border-rose-200/80 rounded-xl text-rose-700 text-xs font-medium">
                 {errorMessage}
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Email Pengguna
+              <label
+                htmlFor="login-email"
+                className="block text-xs font-semibold text-slate-700 mb-1.5"
+              >
+                Email
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <Mail className="w-4 h-4" />
                 </div>
                 <input
+                  id="login-email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@minimarket.com"
-                  className="block w-full pl-10 pr-3 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:bg-white transition"
+                  className="block w-full pl-10 pr-3.5 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:bg-white transition"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label
+                htmlFor="login-password"
+                className="block text-xs font-semibold text-slate-700 mb-1.5"
+              >
                 Password
               </label>
               <div className="relative">
@@ -95,71 +176,40 @@ export const LoginPage: React.FC = () => {
                   <Lock className="w-4 h-4" />
                 </div>
                 <input
-                  type="password"
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
                   required
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="block w-full pl-10 pr-3 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:bg-white transition"
+                  className="block w-full pl-10 pr-10 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:bg-white transition"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 py-3 px-4 rounded-full shadow-xs text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+              className="w-full h-11 mt-2 px-4 rounded-full shadow-xs text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
             >
-              <span>{loading ? 'Masuk ke Sistem...' : 'Masuk (Sign In)'}</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>{loading ? 'Memproses...' : 'Masuk ke Sistem'}</span>
+              {!loading && <ArrowRight className="w-4 h-4" />}
             </button>
           </form>
-
-          {/* Quick Demo Accounts Selection */}
-          <div className="mt-6 pt-5 border-t border-slate-100">
-            <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider text-center mb-3">
-              Pilih Akun Demo untuk Pengujian:
-            </div>
-            <div className="grid grid-cols-3 gap-2 text-xs">
-              <button
-                type="button"
-                onClick={() => selectDemoAccount('admin@minimarket.com', 'admin123')}
-                className="p-2.5 border border-indigo-200/70 bg-indigo-50/50 hover:bg-indigo-100/70 text-indigo-900 rounded-xl font-medium text-center transition-colors"
-              >
-                <div className="font-bold flex items-center justify-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" /> Admin
-                </div>
-                <div className="text-[10px] text-indigo-600 mt-0.5">Owner</div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => selectDemoAccount('kasir@minimarket.com', 'kasir123')}
-                className="p-2.5 border border-emerald-200/70 bg-emerald-50/50 hover:bg-emerald-100/70 text-emerald-900 rounded-xl font-medium text-center transition-colors"
-              >
-                <div className="font-bold flex items-center justify-center gap-1">
-                  <Store className="w-3.5 h-3.5 text-emerald-600" /> Kasir
-                </div>
-                <div className="text-[10px] text-emerald-600 mt-0.5">POS Sales</div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => selectDemoAccount('gudang@minimarket.com', 'gudang123')}
-                className="p-2 border border-amber-200 bg-amber-50/60 hover:bg-amber-100/70 text-amber-900 rounded-lg font-medium text-center transition-colors"
-              >
-                <div className="font-bold flex items-center justify-center gap-1">
-                  <UserCheck className="w-3.5 h-3.5 text-amber-600" /> Gudang
-                </div>
-                <div className="text-[10px] text-amber-600 mt-0.5">Logistik & PO</div>
-              </button>
-            </div>
-          </div>
         </div>
 
-        <div className="mt-4 text-center text-xs text-slate-500">
-          UAS Pemrograman Web 2 • Bagas Afrizal (231011400204) - 07TPLE004
-        </div>
+        <p className="mt-6 text-center text-xs text-slate-400">
+          SmartMarket POS • Teknik Informatika UNPAM
+        </p>
       </div>
     </div>
   );
